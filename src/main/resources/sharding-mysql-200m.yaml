@@ -1,0 +1,40 @@
+dataSources:
+  ds0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://10.20.8.21:4000/bench_shard_200m
+    username: root
+    password: ""
+    connectionTimeout: 5000
+    idleTimeout: 60000
+    maxLifetime: 1800000
+    maximumPoolSize: 24
+    minimumIdle: 16
+rules:
+- !SHARDING
+  tables:
+    t_order:
+      actualDataNodes: ds0.order_${0..7}
+      tableStrategy:
+        standard:
+          shardingColumn: id
+          shardingAlgorithmName: order_alg
+    t_item:
+      actualDataNodes: ds0.item_${0..7}
+      tableStrategy:
+        standard:
+          shardingColumn: id
+          shardingAlgorithmName: item_alg
+  shardingAlgorithms:
+    order_alg:
+      type: INLINE
+      props:
+        algorithm-expression: order_$->{id % 8}
+    item_alg:
+      type: INLINE
+      props:
+        algorithm-expression: item_$->{id % 8}
+- !SINGLE
+  tables:
+    - ds0.user
+  defaultDataSource: ds0
